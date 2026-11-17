@@ -48,7 +48,7 @@ Use `--direction 1` to continuously test random values in the positive
 direction:
 
 ```powershell
-python testing\test_script.py `
+python test_script.py `
   --port COM12 `
   --direction 1
 ```
@@ -56,7 +56,7 @@ python testing\test_script.py `
 Use `--direction -1` for the negative direction:
 
 ```powershell
-python testing\test_script.py `
+python test_script.py `
   --port COM12 `
   --direction -1
 ```
@@ -73,7 +73,7 @@ In direction mode:
 Without `--direction`, the script runs a repeatable sweep:
 
 ```powershell
-python testing\test_script.py `
+python test_script.py `
   --port COM12 `
   --channel 0 `
   --start 48 `
@@ -87,7 +87,7 @@ The sweep reverses direction after reaching `--stop`. Use a negative `--step`
 when starting above `--stop`, for example:
 
 ```powershell
-python testing\test_script.py `
+python test_script.py `
   --port COM12 `
   --start 2047 `
   --stop 48 `
@@ -104,7 +104,7 @@ Plotting is disabled by default. Add `--plot` to display the live 3D plot
 during a test:
 
 ```powershell
-python testing\test_script.py `
+python test_script.py `
   --port COM12 `
   --direction 1 `
   --plot
@@ -121,7 +121,7 @@ thruster_test_20261109_162310.csv
 Specify a path explicitly with:
 
 ```powershell
-python testing\test_script.py `
+python test_script.py `
   --port COM12 `
   --direction 1 `
   --output data\positive_direction.csv
@@ -157,7 +157,7 @@ different reported throttle values are not filtered or averaged.
 Select binary ESC frames with:
 
 ```powershell
-python testing\test_script.py `
+python test_script.py `
   --port COM12 `
   --direction 1 `
   --telemetry-format binary
@@ -181,7 +181,7 @@ stops when voltage is at or below the configured low-voltage limit (default
 Configure these thresholds with:
 
 ```powershell
-python testing\test_script.py `
+python test_script.py `
   --port COM12 `
   --direction 1 `
   --low-voltage-limit 12.5 `
@@ -198,7 +198,7 @@ DShot `0` and writes pending CSV data.
 Plot one CSV with the default axes:
 
 ```powershell
-python testing\plot_thruster_csv.py data\positive_direction.csv
+python plot_thruster_csv.py data\positive_direction.csv
 ```
 
 The default axes are:
@@ -212,7 +212,7 @@ Z = thrust
 Plot all CSV files in a folder on one figure:
 
 ```powershell
-python testing\plot_thruster_csv.py data
+python plot_thruster_csv.py data
 ```
 
 Files are plotted in alphabetical order with one legend entry per file.
@@ -220,7 +220,7 @@ Files are plotted in alphabetical order with one legend entry per file.
 Choose different columns:
 
 ```powershell
-python testing\plot_thruster_csv.py data `
+python plot_thruster_csv.py data `
   --x erpm `
   --y current_draw `
   --z temperature `
@@ -230,13 +230,13 @@ python testing\plot_thruster_csv.py data `
 Connect points in CSV order with `--line`:
 
 ```powershell
-python testing\plot_thruster_csv.py data\positive_direction.csv --line
+python plot_thruster_csv.py data\positive_direction.csv --line
 ```
 
 The plotter can calculate derived columns without changing the CSV:
 
 ```powershell
-python testing\plot_thruster_csv.py data\positive_direction.csv `
+python plot_thruster_csv.py data\positive_direction.csv `
   --x dshot_value `
   --y voltage `
   --z power
@@ -251,7 +251,7 @@ power = voltage * current_draw
 Efficiency can be plotted as:
 
 ```powershell
-python testing\plot_thruster_csv.py data\positive_direction.csv `
+python plot_thruster_csv.py data\positive_direction.csv `
   --x dshot_value `
   --y voltage `
   --z efficiency
@@ -263,7 +263,7 @@ or zero power are ignored.
 List the available columns, including derived columns:
 
 ```powershell
-python testing\plot_thruster_csv.py data\positive_direction.csv `
+python plot_thruster_csv.py data\positive_direction.csv `
   --include-power `
   --include-efficiency `
   --list-columns
@@ -274,13 +274,13 @@ python testing\plot_thruster_csv.py data\positive_direction.csv `
 Plot thrust-per-power efficiency against DShot value:
 
 ```powershell
-python testing\plot_efficiency_csv.py data\positive_direction.csv
+python plot_efficiency_csv.py data\positive_direction.csv
 ```
 
 Use `--line` to connect points in CSV order:
 
 ```powershell
-python testing\plot_efficiency_csv.py data\positive_direction.csv --line
+python plot_efficiency_csv.py data\positive_direction.csv --line
 ```
 
 Efficiency is expressed in newtons per watt (`N/W`). Rows with zero thrust or
@@ -298,7 +298,7 @@ is not penalized.
 Run it in the positive direction:
 
 ```powershell
-python testing\plan_thruster_test.py `
+python plan_thruster_test.py `
   --port COM12 `
   --direction 1
 ```
@@ -308,7 +308,7 @@ Ctrl+C or a safety shutdown. Add `--plot` to show historical coverage together
 with the planned and actual path:
 
 ```powershell
-python testing\plan_thruster_test.py `
+python plan_thruster_test.py `
   --port COM12 `
   --direction 1 `
   --plot
@@ -318,7 +318,7 @@ The planner is a model-based heuristic, not a mathematically guaranteed
 optimum. Adjust its resolution and penalties when needed:
 
 ```powershell
-python testing\plan_thruster_test.py `
+python plan_thruster_test.py `
   --port COM12 `
   --direction 1 `
   --voltage-bin 0.05 `
@@ -345,7 +345,7 @@ remain eligible when they reveal more data. The default maximum duration is
 four hours and the battery capacity is limited to `8500 mAh`:
 
 ```powershell
-python testing\plan_thruster_test.py `
+python plan_thruster_test.py `
   --port COM12 `
   --direction 1 `
   --max-duration 14400
@@ -364,7 +364,7 @@ measurement, so provide capacity already used when starting with a partially
 discharged battery:
 
 ```powershell
-python testing\plan_thruster_test.py `
+python plan_thruster_test.py `
   --port COM12 `
   --direction 1 `
   --initial-consumed-mah 4250
@@ -395,7 +395,7 @@ minimum duration of a planned command step. The default minimum interval
 between DShot commands is 100 ms:
 
 ```powershell
-python testing\plan_thruster_test.py `
+python plan_thruster_test.py `
   --port COM12 `
   --direction 1 `
   --command-interval 0.1
@@ -450,7 +450,7 @@ firmware-reported throttle to match the requested DShot. Missing
 acknowledgements are retried up to three times by default:
 
 ```powershell
-python testing\plan_thruster_test.py `
+python plan_thruster_test.py `
   --port COM12 `
   --direction -1 `
   --command-ack-timeout 1.0 `
