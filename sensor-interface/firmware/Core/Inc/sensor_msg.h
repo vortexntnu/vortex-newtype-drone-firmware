@@ -5,9 +5,9 @@
 #include <stdint.h>
 #include "cmsis_os2.h"   // osMessageQueueId_t
 #include "stim.h"        // stim_sample_t
-#include "dvl.h"
-#include "mag.h"
 #include "bar30.h"
+#include "MMC5983MA.h"
+#include "nucleus_dvl.h"
 
 typedef enum {
   SENSOR_STIM,
