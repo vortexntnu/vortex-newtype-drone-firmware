@@ -46,8 +46,35 @@ Sensors:
   delays) and the tasks, and sends the HAL callbacks on to the right driver.
 - `printf` goes out on USART3 (115200 baud), which is the ST-LINK virtual COM port. Used for debugging.
 
-> **Note:** `timebase`, `pwm`, `dvl`, `mag`, `bar30` and `ethernet` are currently empty, and
+> **Note:** `timebase`, `pwm`, `nucleus_dvl`, `MMC5983`, `bar30` and `ethernet` are currently empty, and
 > the STIM samples are not yet pushed into the queue.
+
+## Getting started
+
+### Tools
+- **STM32CubeIDE 2.2.0**: editing, building, flashing, debugging.
+- **STM32CubeMX 6.18.1**: peripheral configuration and code generation,
+  with STM32Cube FW_H7 V1.13.0.
+
+### Generated code
+`firmware/STIM300dev.ioc` is the CubeMX configuration (pins, clocks, peripherals, DMA, FreeRTOS).
+CubeMX generates the HAL glue in `Core/` and copies ST's libraries into `Drivers/` and `Middlewares/`.
+
+- Change peripherals in the `.ioc` and click **Generate Code**, don't edit the init code by hand.
+- In generated files, only write code between `/* USER CODE BEGIN */` and `/* USER CODE END */`.
+  Anything outside these markers is overwritten on the next generate.
+- Our own code lives in `Core/` aswell, but the folder structure will be changed once i have time after exams.
+
+### Build and debug
+1. Import `firmware/` into CubeIDE (File → Import → Existing Projects into Workspace).
+2. Select the build configuration: **Debug** (no optimization, easy to step through)
+   or **Release** (for the drone). Build with the hammer icon.
+3. Connect the NUCLEO over USB and start the **STIM300dev Debug** launch configuration.
+
+### Debug output
+`printf` goes out over **SWO/ITM** (port 0), not UART. While debugging:
+Window → Show View → SWV → **SWV ITM Data Console**, enable port 0 in the settings,
+press **Start Trace** and run. The SWV settings are already in `STIM300dev Debug.launch`.
 
 ## Code structure
 
@@ -59,8 +86,8 @@ Sensors:
 | `timebase.h` | `timebase.c` | Local 1 MHz TIM2 clock, extended to 64-bits |
 | `pwm.h` | `pwm.c` | Orin PWM edge capture on TIM2 |
 | `stim.h` | `stim.c` | STIM300 driver |
-| `dvl.h` | `dvl.c` | Nortek DVL1000 driver |
-| `mag.h` | `mag.c` | CAN frame parser for the MMC5983MA magnetometer board |
+| `nucleus_dvl.h` | `nucleus_dvl.c` | Nortek DVL1000 driver |
+| `MMC5983.h` | `MMC5983.c` | CAN frame parser for the MMC5983MA magnetometer board |
 | `bar30.h` | `bar30.c` | Bluerobotics Bar30 pressure sensor over I2C |
 | `ethernet.h` | `ethernet.c` | Queue consumer, packing, UDP send to the Orin, sync messages |
 
