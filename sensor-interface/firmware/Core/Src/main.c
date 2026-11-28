@@ -78,12 +78,15 @@ void StartDefaultTask(void *argument);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-// printf ends up here: send each character out USART3 (ST-LINK virtual COM port)
+
+
+// printf ends up here: send each character out ITM stimulus port 0 (SWO)
 int __io_putchar(int ch)
 {
-  HAL_UART_Transmit(&huart3, (uint8_t *)&ch, 1, HAL_MAX_DELAY);
+  ITM_SendChar((uint32_t)ch);
   return ch;
 }
+
 /* USER CODE END 0 */
 
 /**
@@ -94,7 +97,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-	//SCnSCB->ACTLR |= SCnSCB_ACTLR_DISDEFWBUF_Msk;   // DEBUG: make bus faults precise
+
   /* USER CODE END 1 */
 
   /* MPU Configuration--------------------------------------------------------*/
@@ -122,6 +125,18 @@ int main(void)
   MX_USART3_UART_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
+
+  /* D-cache is disabled for now. SCB_EnableDCache() invalidates the cache
+   * itself, so the SCB_InvalidateDCache() below can be removed if this is
+   * turned on. */
+  //SCB_EnableDCache();
+
+
+  /* Without this, after reflashing, STIM values sometimes stayed at 0
+   * (needed 3-5 reflashes). Adding the invalidate fixed it, but the
+   * D-cache is off, so this may be hiding a timing issue.
+   * TODO: find the real cause. */
+  SCB_InvalidateDCache();
 
   setvbuf(stdout, NULL, _IONBF, 0);       // turn off printf buffering so text appears immediately
   printf("\r\nSTIM300 test start\r\n");   // board booted and printf works
@@ -391,8 +406,10 @@ void StartDefaultTask(void *argument)
 	  stim_start(&huart2);   // start STIM reception now that the RTOS is running
 
 	  while (stim_get_frame_count() == 0) osDelay(10);   // wait until the STIM is in Normal Mode
+	  osDelay(100);                                      // Delay so STIM is ready to be put into service mode.
 	  stim_configure();                                  // apply our settings via Service Mode (Our stim300 is older and does not have Utility Mode)
 	  printf("STIM configured\r\n");
+
 
 
 	  // This loop is purely for debugging. Prints into terminal every second.
@@ -412,7 +429,7 @@ void StartDefaultTask(void *argument)
 	      printf("  accZ %ld  inclZ %ld  gyroT_X %d  lat %u  cnt %u  valid %u\r\n",
 	             (long)s.accel.z, (long)s.incl.z, (int)s.gyro_temp.x,
 	             (unsigned)s.latency_us, (unsigned)s.counter, (unsigned)s.valid);
-	      prev = now;
+	    prev = now;
 	    }
 
   /* USER CODE END 5 */
