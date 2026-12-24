@@ -7,8 +7,6 @@
 
 namespace vortex::control {
 
-namespace {
-
 bool timed_out(const ServoFeedback &servo, uint32_t now_ms,
                uint32_t timeout_ms) {
   return !servo.received || now_ms - servo.last_update_ms > timeout_ms;
@@ -19,8 +17,6 @@ bool at_torque_limit(uint16_t torque, uint16_t limit) {
   return static_cast<uint32_t>(torque) * 10u >=
          static_cast<uint32_t>(limit) * 9u;
 }
-
-} // namespace
 
 GripperController::GripperController(const GripperParams &params)
     : params_(params), rotate_filter_(params.rotate_filter),
@@ -39,7 +35,6 @@ void GripperController::set_command(const GripperCommand &command) {
   command_.pinch =
       std::clamp(command.pinch, params_.pinch_min, params_.pinch_max);
 
-  // An axis that is not part of the mode keeps its last target.
   if (!moves_rotate()) {
     command_.rotate = previous.rotate;
   }
@@ -149,8 +144,7 @@ void GripperController::update_stalls(const GripperInputs &inputs) {
   pinch_arrived_ = std::fabs(command_.pinch - status_.pinch) < threshold;
 
   // Stalled: pushing as hard as allowed without having arrived.
-  const bool can_stall =
-      has_command_ && !new_command_ && status_.faults == 0;
+  const bool can_stall = has_command_ && !new_command_ && status_.faults == 0;
   const bool rotate_stalled =
       can_stall && moves_rotate() && !rotate_arrived_ &&
       at_torque_limit(inputs.rotate.torque, params_.moving_torque_limit);
@@ -206,8 +200,8 @@ GripperOutputs GripperController::make_outputs() const {
       pinch_filter_.state().position, params_.pinch_zero_counts);
   outputs.rotate_torque_limit = rotate_moving ? params_.moving_torque_limit
                                               : params_.holding_torque_limit;
-  outputs.pinch_torque_limit = pinch_moving ? params_.moving_torque_limit
-                                            : params_.holding_torque_limit;
+  outputs.pinch_torque_limit =
+      pinch_moving ? params_.moving_torque_limit : params_.holding_torque_limit;
   return outputs;
 }
 

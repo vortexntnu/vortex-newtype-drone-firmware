@@ -127,15 +127,13 @@ private:
   ReferenceFilter rotate_filter_;
   ReferenceFilter pinch_filter_;
 
-  bool has_command_{false};     // Do not move before the first command
-  bool new_command_{false};     // Restart the stall timers on the next step
-  bool filters_started_{false}; // Filters start at the measured position
-
+  bool has_command_{false};
+  bool new_command_{false};
+  bool filters_started_{false};
   bool rotate_arrived_{false};
   bool pinch_arrived_{false};
-  bool pinch_gripping_{false}; // Pinch is blocked by an object
-
-  uint32_t rotate_free_ms_{}; // Last time the axis was not stalled
+  bool pinch_gripping_{false};
+  uint32_t rotate_free_ms_{};
   uint32_t pinch_free_ms_{};
 };
 
